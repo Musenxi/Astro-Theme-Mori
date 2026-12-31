@@ -29,12 +29,12 @@ export const GET: APIRoute = async ({ site }) => {
     <title>${xmlEscape(e.data.title)}</title>
     <link>${base}${e.href}</link>
     <guid isPermaLink="true">${base}${e.href}</guid>
-    <pubDate>${e.data.date.toUTCString()}</pubDate>
+    <pubDate>${(e.data.time ?? e.data.date).toUTCString()}</pubDate>
     <category>${xmlEscape(e.category.zh)}</category>
     <description>${xmlEscape(e.data.excerpt)}</description>${full ? `\n    <content:encoded><![CDATA[${bodies[i].replaceAll(']]>', ']]]]><![CDATA[>')}]]></content:encoded>` : ''}
   </item>`);
   // 频道更新时间取最新一篇的修改（或发布）时间，不用构建时间——否则每次构建阅读器都以为有更新
-  const latest = entries.reduce((t, e) => Math.max(t, (e.data.updated ?? e.data.date).getTime()), 0);
+  const latest = entries.reduce((t, e) => Math.max(t, (e.data.updated ?? e.data.time ?? e.data.date).getTime()), 0);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
 <channel>

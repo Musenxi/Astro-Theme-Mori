@@ -255,12 +255,19 @@ export const postBlocks = (image: ImageFn) =>
     }),
   ]);
 
+/** date 写了时刻（2026-12-31T17:00:00+08:00）时拆成两个：date 只留那一天（页面上显示的日期不随构建机器的时区变），time 是发布时刻（排序、订阅用） */
+const splitTime = (raw: unknown) => {
+  const date = (raw as { date?: unknown } | null)?.date;
+  return typeof date === 'string' && date.length > 10 ? { ...(raw as object), date: date.slice(0, 10), time: date } : raw;
+};
+
 export const postSchema = ({ image }: SchemaContext) =>
-  z
+  z.preprocess(splitTime, z
     .object({
       /** 老文件里可能写着 article；新的不用写 */
       kind: z.literal('article').optional(),
       ...metaBase(image),
+      time: z.coerce.date().optional(),
       /** 一行行的事实，长卷封面的“路线 / 日期 / 里程” */
       facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
       /** 地图：封面的路线图、左下角的当前位置、文末的行程表。地点在正文里标 */
@@ -284,7 +291,7 @@ export const postSchema = ({ image }: SchemaContext) =>
       notes: z.record(id, noteSchema).default({}),
       blocks: z.array(postBlocks(image)),
     })
-    .superRefine(checkIntegrity);
+    .superRefine(checkIntegrity));
 
 /* ───────────── 页面（关于、留言……）与友人帐 ───────────── */
 

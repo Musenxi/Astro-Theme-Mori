@@ -23,7 +23,7 @@ const categories = new Map(config.categories.map((c) => [c.id, c]));
 export async function getEntries({ hidden = false } = {}): Promise<Entry[]> {
   const list = (await getCollection('posts'))
     .filter((raw) => import.meta.env.DEV || !raw.data.draft)
-    .sort((a, b) => a.data.date.getTime() - b.data.date.getTime() || a.id.localeCompare(b.id));
+    .sort((a, b) => (a.data.time ?? a.data.date).getTime() - (b.data.time ?? b.data.date).getTime() || a.id.localeCompare(b.id));
 
   let n = 0;
   return list
